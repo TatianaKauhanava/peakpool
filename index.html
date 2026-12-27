@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1627">
+<title>PeakPool: government organisations share spare AI computers</title>
+<meta name="description" content="PeakPool lets government organisations share spare GPU capacity for AI at peak moments, while sensitive jobs stay with their owner. A working prototype on simulated data.">
+
+<style>
+/* Type scale of both pages: 28 page title, 19 section or step, 15 text and names, 14 controls and secondary text, 13 labels. Weight carries the rest. */
+/* The palette of the presentation. Teal: may be shared, moves, helps, and the accent for Play and the current step. Amber: sensitive, stays home.
+   Coral: stopped. Mint: credits. Grey blue: own work. The deep versions are for text on a light area. */
+:root{
+  color-scheme:light;
+  --navy:#0a1627;--card:#14273b;--card2:#1b3348;--edge:#5b7690;--lit:#d3e0e8;
+  --teal:#30d6be;--mint:#a8f4e0;--sun:#ffd93d;--amber:#ffbe5c;--coral:#ff6f6f;
+  --teal-dim:#0f5c58;--teal-wash:#143f49;--amber-wash:#3b3329;--teal-deep:#0b6a63;--coral-deep:#b3302f;
+  --ink:#f4f8fa;--muted:#a7b9c6;--line:#24405a;--ground:#0a1627;--wash:#14273b;
+  /* One spacing scale for both pages: 4 inside a pair, 8 small heading to its text, 12 section heading to its text, 16 text to a rule and inside boxes, 24 between blocks, 32 between columns. */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--sec:40px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{background:var(--navy)}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/22px var(--font)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+h1{font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;line-height:24px;font-weight:700;text-wrap:balance}
+h3{font-size:15px;line-height:22px;font-weight:700}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+svg{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:var(--navy);font:600 14px/1.3 var(--font);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--mint);border-color:var(--mint)}
+.btn.quiet,.top .btn{background:transparent;border-color:var(--edge);color:var(--ink)}
+.btn.quiet:hover,.top .btn:hover{background:var(--card2);border-color:var(--ink)}
+.top .btn.sun{background:var(--sun);border-color:var(--sun);color:var(--navy)}
+.top .btn.sun:hover{background:#ffe98a;border-color:#ffe98a}
+.btn:focus-visible{border-radius:8px}
+.textlink{display:inline-flex;align-items:center;min-height:24px;font-size:14px;line-height:20px;font-weight:600}
+.skip{position:absolute;left:16px;top:-80px;background:var(--teal);color:var(--navy);padding:10px 16px;z-index:19;border-radius:0 0 8px 8px}
+.skip:focus{top:0}
+/* The top bar: outlined buttons next to the name stay on this page, yellow buttons with the mark on the far side open GitHub. */
+.top nav{display:flex;gap:var(--s2)}
+.top .btn{white-space:nowrap}
+.top .wrap{display:flex;align-items:center;gap:var(--s6);padding-block:28px var(--s3)}
+.top .gh{margin-left:auto}
+.top .sun{gap:var(--s2)}
+.top .ic{width:16px;height:16px}
+.brand{color:var(--sun);font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.02em;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+/* Below the stage the page is light, for reading. */
+.doc,footer{--ink:#14273b;--muted:#4a6072;--line:#d3dee5;--ground:#fff;--wash:#eef4f7;color:var(--ink)}
+.doc{background:var(--ground)}
+#books{--ink:#f4f8fa;--muted:#a7b9c6;--line:#24405a;background:var(--navy);color:var(--ink)}
+.doc .textlink{color:var(--teal-deep)}
+footer{padding:var(--s6) 0;font-size:13px;line-height:18px;color:var(--muted);background:var(--wash)}
+footer .wrap{display:grid;gap:var(--s1)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+@media (max-width:860px){.btn,.textlink,.brand{min-height:44px}}
+@media (max-width:860px){.top .wrap{padding-block:20px var(--s3)}}
+@media (max-width:380px){.brand{font-size:22px}}
+@media (max-width:560px){h1{font-size:24px;line-height:28px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+.ic{overflow:visible;flex:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The opening: the name of the idea, three sentences on what was built, and the demo right below it. */
+.hero{padding-top:var(--s5)}
+.hero h1{color:var(--sun)}
+.lead{margin-top:var(--s3);max-width:88ch;text-wrap:pretty}
+/* Play stands on the left, right under the text, so the eye goes on from the last sentence to the button. */
+.bar{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:var(--s5);margin-top:var(--s5)}
+.sim{font-size:13px;line-height:18px;color:var(--muted);text-wrap:balance}
+.controls{display:flex;gap:var(--s2)}
+.demo{padding-bottom:var(--sec)}
+/* The names of the steps. The line under them is the road through the morning: teal as far as the demo has come. */
+.markers{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s1);margin:var(--s5) 0 var(--s6)}
+.markers button{position:relative;width:100%;min-height:60px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:var(--card);border:0;border-bottom:4px solid var(--line);border-radius:6px 6px 0 0;padding:4px 12px;font:600 14px/20px var(--font);color:var(--muted);cursor:pointer;text-align:left;white-space:nowrap;transition:background-color .15s,color .15s}
+.markers button b{font-size:19px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.markers li:has(~li [aria-current]) button{border-color:var(--teal);color:var(--ink)}
+.markers li:has(~li [aria-current]) b{color:var(--teal)}
+.markers button:not([aria-current]):hover{background:var(--card2);color:var(--ink)}
+.markers [aria-current]{background:var(--teal);border-color:var(--teal);color:var(--navy);font-weight:700}
+.markers button:focus-visible{z-index:1;border-radius:6px 6px 0 0}
+.nowname{display:none}
+.markers .run{border-color:var(--teal-dim)}
+.markers .run::after{content:"";position:absolute;left:0;bottom:-4px;height:4px;width:100%;background:var(--mint);transform-origin:left;animation:fill var(--ms) linear both}
+@keyframes fill{from{transform:scaleX(.04)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.markers .run::after{animation:none}}
+/* Above the map: the step under markers 1 to 4, what it means for the job under markers 5 to 7. */
+.stage{display:grid;grid-template-columns:calc((100% + 4px)*4/7 - 4px) minmax(0,1fr);gap:var(--s5) var(--s1)}
+.texts{grid-area:1/1;display:grid;padding-right:var(--s7)}
+/* The two houses on the right are one storey lower, so the right column may end lower than the text. */
+.extras{grid-area:1/2;display:grid;min-height:0;align-items:start;margin-bottom:-40px}
+.map{grid-area:2/1/3/3}
+.st,.ex{grid-area:1/1;visibility:hidden;min-width:0}
+.on{visibility:visible}
+.st h2~p{margin-top:var(--s2);text-wrap:pretty}
+.st a{white-space:nowrap}
+.st .out{display:none}
+.controls .btn{white-space:nowrap;min-width:84px}
+#play{gap:8px;min-width:96px}
+#play svg{width:13px;height:13px}
+.btn[disabled],.btn[disabled]:hover{background:transparent;border-color:var(--line);color:#8499a8;cursor:default}
+.exout{font-size:15px;line-height:24px;font-weight:700;margin-bottom:var(--s2)}
+/* The outcome has the colour of its meaning, always next to its sign or its words. */
+:is(.st,.ex)[data-s="0"] :is(.out,.exout),:is(.st,.ex)[data-s="3"] :is(.out,.exout){color:var(--teal)}
+:is(.st,.ex)[data-s="1"] :is(.out,.exout){color:var(--coral)}
+:is(.st,.ex)[data-s="2"] :is(.out,.exout),:is(.st,.ex)[data-s="5"] :is(.out,.exout){color:var(--amber)}
+:is(.st,.ex)[data-s="6"] :is(.out,.exout){color:var(--mint)}
+/* The job of this step, drawn as the same card that moves on the map. Its two lines stand on the lines of the time and the title. */
+.jobnow{display:grid;grid-template-columns:auto 1fr;grid-template-rows:24px minmax(24px,auto);align-content:start;column-gap:var(--s4)}
+.jobnow .big{--cw:60px;--ch:48px;position:static;grid-area:1/1/3/2;border-radius:8px}
+.jobnow .kind{font-size:14px;line-height:24px;color:var(--muted)}
+.jobnow .exout{font-size:19px;margin:0}
+
+/* The map: a street of four houses. Every house has its computers on the left and its jobs on the right. */
+.map{--px:16px;--py:12px;padding:0 8px;min-width:0;container-type:inline-size}
+.town{--pc:clamp(32px,4.8cqi,42px);--pg:4px;position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 32px;align-items:stretch}
+.house{position:relative;min-width:0;display:flex;flex-direction:column}
+.house .roof{width:calc(100% + 16px);margin:0 -8px;height:28px;flex:none}
+.roof path{fill:var(--card2);stroke:var(--edge);stroke-width:1.5;vector-effect:non-scaling-stroke;transition:fill .3s,stroke .3s}
+.house::before{content:"";position:absolute;left:50%;top:13px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--navy)}
+.house::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-2px;height:2px;border-radius:2px;background:var(--edge)}
+.body{position:relative;flex:1;background:var(--card);border:solid var(--edge);border-width:0 2px;padding:var(--py) var(--px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s2) var(--s3);transition:border-color .3s}
+.house.hot{z-index:2}
+.house.hot .roof path{fill:var(--lit);stroke:var(--lit)}.house.hot .body{border-color:var(--lit)}.house.hot::after{background:var(--lit)}
+.hd{grid-area:1/1}
+.hd h3{line-height:20px}
+.hd p{font-size:13px;line-height:18px}
+.hd p>*{display:block}
+.hd span{color:var(--muted)}
+.count{font-weight:600}
+/* The state of a house looks like its computers: a filled screen is full, an empty screen has room. */
+.hd .count{width:max-content;margin-top:2px;padding:0 6px;border-radius:4px;background:var(--navy);box-shadow:inset 0 0 0 1px var(--muted)}
+:is(#h-uvo-rc1 [data-busy="12"],#h-prov-dc1 [data-busy="4"],#h-min-rc1 [data-busy="6"],#h-gem-shared [data-busy="2"]).count{background:var(--edge);box-shadow:none;color:#fff}
+.pcs{grid-area:2/1;align-self:start;margin-left:-2px;display:grid;grid-template-columns:repeat(var(--cols),var(--pc));gap:var(--pg)}
+.pc{position:relative;width:var(--pc)}
+.pc>.ic{width:100%;height:auto;aspect-ratio:44/40}
+.pc .job{position:absolute;left:18.5%;top:8.5%;width:63%;height:auto;aspect-ratio:48/40;z-index:3}
+.cap{position:relative;font-size:13px;line-height:18px;white-space:nowrap}
+/* Right side of a house: on top the place where a job waits or is refused, below it the stack of jobs. */
+.jobs{grid-area:1/2/3/3;justify-self:end;display:flex;flex-direction:column;min-width:0}
+#h-uvo-rc1 .jobs{min-width:112px;margin-right:12px}
+#h-min-rc1 .stack,#h-gem-shared .stack{text-align:right}#h-min-rc1 .pile,#h-gem-shared .pile{margin-left:auto}
+#h-gem-shared .cap{display:none}
+.wait .q{display:flex;gap:4px;height:32px;align-items:center;margin-top:4px}
+.wait .job{width:29px;height:31px}
+.wait.none,.stack.none{visibility:hidden}
+.stack{margin-top:auto}
+.stack.last .cap{visibility:hidden}
+.cap.below{margin-top:4px}
+/* Cards overlap like playing cards: a covered card shows its sign in the corner, the next job is on top. */
+.pile,.flyer{--cw:44px;--ch:35px;--ox:18px;--oy:8px}
+.pile{position:relative;width:calc(var(--cw) + var(--k)*var(--ox) + 14px);height:calc(var(--ch) + var(--k)*var(--oy) + 8px)}
+.pile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;border:2px solid #8499a8;border-top:0;border-radius:0 0 5px 5px;z-index:9}
+.card{position:absolute;left:calc(7px + var(--n)*var(--ox));bottom:calc(6px + var(--n)*var(--oy));z-index:calc(var(--n) + 1);width:var(--cw);height:var(--ch);display:flex;align-items:center;justify-content:center;border:2px solid var(--muted);border-radius:6px;background:var(--card2)}
+.card.move{border-color:var(--teal);background:var(--teal-wash)}
+.card.stay{border-color:var(--amber);background:var(--amber-wash)}
+.card .ic{width:68%;height:70%}
+.card.under{justify-content:flex-start;padding-left:2px}
+.card.under .ic{width:12px;height:12px}
+.card.gone{background:none;border:2px dashed #8499a8;z-index:0}
+.trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trail .dots{stroke-width:3.5;stroke-dasharray:.1 7}
+.trail .head{stroke-width:3}
+.trail .bar{stroke-width:5}
+.trail .bar{stroke:var(--coral)}
+.trail circle{fill:var(--coral)}
+.town:has(.refused) .trail g{stroke:var(--coral)}
+.trail .door{stroke:var(--navy);stroke-width:4;stroke-linecap:butt}
+.flyer{left:0;top:0;bottom:auto;z-index:6;box-shadow:0 4px 10px rgba(2,8,18,.55);will-change:transform;pointer-events:none}
+.away,.unseen .kind,.unseen .exout,.unseen .out{visibility:hidden}
+.result{font-size:14px;font-weight:700;line-height:20px;white-space:nowrap}
+.atpc{position:absolute;left:var(--px);bottom:calc(var(--py) - 1px)}
+.refused{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2);position:relative;height:30px;margin-right:14px}
+.refused .ic{width:30px;height:30px}
+.refused i{position:absolute;right:-8px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--coral);color:var(--navy);display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
+.refused .result{color:var(--coral)}
+.refused i .ic{width:12px;height:12px}
+.ticket{display:flex;align-items:center;gap:var(--s2);position:absolute;left:var(--px);bottom:48px;font-size:13px;font-weight:700;line-height:18px;white-space:nowrap}
+.ticket .ic{width:20px;height:17px;flex:none}.ticket .ic:last-child{width:15px;height:15px}
+.coin{position:absolute;bottom:12px;width:82px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:2px solid var(--mint);background:var(--mint);color:var(--navy);font-weight:700;font-size:13px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:4}
+.coin.pass{bottom:auto;right:auto;z-index:6}
+.coin.neg{background:var(--card);color:var(--mint);z-index:3}
+#h-uvo-rc1 .coin{right:16px}
+#h-prov-dc1 .coin{left:16px}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s5);margin-left:-8px;padding-top:var(--s4);font-size:13px;line-height:18px}
+.legend li{display:flex;align-items:center;gap:var(--s2)}
+.legend .ic{width:20px;height:18px}
+/* Wide map: all four houses in one street. */
+@container (min-width:1088px){
+  .town{--pc:36px;grid-template-columns:minmax(0,322fr) minmax(0,210fr) minmax(0,274fr) minmax(0,202fr);gap:0 32px}
+  #h-uvo-rc1 .jobs{margin-right:0}
+  #h-min-rc1,#h-gem-shared{align-self:end}
+  #h-min-rc1 .body,#h-gem-shared .body{min-height:160px}
+}
+/* Narrow map: the agency on top, the province below it, a street along the right side. */
+@container (max-width:559px){
+  .town{--pc:clamp(26px,8cqi,34px);--pg:4px;--lane:22px;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:8px 12px}
+  .body{--px:8px;--py:8px}
+  #h-uvo-rc1,#h-prov-dc1{grid-column:1/-1;margin-right:var(--lane)}
+  .house .roof{height:20px;width:calc(100% + 8px);margin:0 -4px}
+  .house::before{width:6px;height:6px;margin-left:-3px;top:10px}
+  .house::after{left:-4px;right:-4px}
+  .body{gap:var(--s2) var(--s1)}
+  #h-uvo-rc1 .jobs{min-width:0;margin:0}
+  #h-uvo-rc1 .body{min-height:150px}
+  #h-min-rc1 .jobs{align-items:flex-end}
+  #h-min-rc1 .cap{white-space:normal;width:min-content;min-width:57px;line-height:16px}
+  #h-min-rc1 .last .cap{display:none}
+  .wait .q{height:30px}.wait .job{width:27px;height:29px}
+  .pile,.flyer{--cw:40px;--ch:32px;--ox:16px;--oy:7px}
+  .card.under .ic{width:11px;height:11px}
+  #h-prov-dc1 .body{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;padding-bottom:36px}
+  #h-prov-dc1 .hd{grid-area:1/1}
+  #h-prov-dc1 .pcs{grid-area:1/2;margin:3px 6px 0 0}
+  .trail .dots{stroke-width:3;stroke-dasharray:.1 6.5}
+  .atpc{width:min-content;min-width:56px;white-space:normal;line-height:17px}
+  .refused{height:auto;margin:0;width:54px;flex-direction:column-reverse;align-items:center;gap:3px}.refused .ic{width:28px;height:28px}
+  .refused i{right:6px}
+  .refused .result{font-size:13px}
+  #h-min-rc1 .body,#h-gem-shared .body{min-height:142px}
+  .ticket{bottom:12px}
+  .coin{bottom:8px;height:26px}
+  #h-uvo-rc1 .coin,#h-prov-dc1 .coin{left:auto;right:24px}
+  .legend{margin-left:0;padding-top:var(--s3)}
+}
+@container (max-width:400px){.legend{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 var(--s5);grid-auto-flow:column;grid-template-rows:auto auto}}
+@container (max-width:345px){.town{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.body{--px:6px}}
+
+/* Step 6: the same card as in the other steps, and under its words how long the job waits. */
+.clock{--w:82.35%;--l:148px}
+.clock .track{position:relative;margin:var(--s2) 0 0 76px}
+.clock .track::before{content:"";position:absolute;left:var(--l);top:3px;bottom:3px;width:2px;background:var(--ink)}
+.clock .track>div{display:grid;grid-template-columns:var(--l) minmax(0,1fr);align-items:center}
+.clock .row{font-size:14px;line-height:22px}
+.clock i{display:block;height:10px;border-radius:0 3px 3px 0;margin-left:2px}
+.clock .a i{background:var(--amber-wash);box-shadow:inset 0 0 0 1.5px var(--amber)}
+.clock .b i{background:var(--amber);width:calc(var(--w) - 2px)}
+/* The conclusion is a new subject, so it gets the section rule. */
+.end{margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--edge)}
+.end p{font-weight:700}
+.end div{display:flex;flex-wrap:wrap;gap:0 var(--s5)}
+.end .res{font-weight:400;margin:var(--s2) 0 var(--s3);max-width:88ch;text-wrap:pretty}
+/* Step 1 in three moments. The ones still to come show only their name. */
+.st .seq{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:var(--s4);margin-top:var(--s1)}
+.st h2+.seq{margin-top:var(--s2)}
+.seq b{color:var(--teal);font-weight:600}
+.seq.todo b{color:var(--muted)}.seq.todo span{visibility:hidden}
+.look::after{content:"";position:absolute;inset:-4px;border:2px solid var(--teal);border-radius:6px;opacity:0;animation:look 2.2s both}
+.look+.look::after{animation-delay:.7s;animation-name:found}
+@keyframes look{15%,45%{opacity:1}60%,100%{opacity:0}}
+@keyframes found{20%,100%{opacity:1}}
+.end[hidden]{display:none}
+
+/* Medium width: the text column stands beside a map of two by two houses. */
+@media (max-width:1169px){
+  .markers button{font-size:13px;padding-inline:8px}
+  .stage{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--s4) var(--s5)}
+  .texts{padding:0}
+  .extras{grid-area:2/1;margin:0}
+  .clock .track{margin-left:0}
+  .map{grid-area:1/2/3/3}
+}
+@media (max-width:860px){
+  .hero{padding-top:var(--s4)}
+  /* Links of 44 px bring their own air, so it is taken off the gaps around them. */
+  .end .res{margin-bottom:0}.end div{margin-bottom:-12px}
+  .bar{display:block;margin-top:var(--s3)}
+  .markers{margin:var(--s4) 0 0}
+  .markers button{align-items:center;min-height:44px;padding:4px 0 2px}
+  .markers button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .nowname{display:block;font-size:15px;line-height:22px;font-weight:600;color:var(--teal);font-variant-numeric:tabular-nums;margin:var(--s3) 0 0}
+  .stage{display:block}
+  .st .out{display:flex;align-items:center;gap:8px;font-weight:700;line-height:24px}
+  .out .ic{width:24px;height:22px}
+  .map{margin:var(--s4) -8px 0;padding:0 10px}
+  .extras{display:block}.ex{display:none;visibility:visible;margin-top:var(--s5)}.ex.on{display:block}
+  .ex.jobnow,.clock .jobnow{display:none!important}
+  /* The controls stay under the thumb as long as the demo is in view. */
+  .controls{position:fixed;inset:auto 0 0;z-index:10;background:var(--navy);padding:var(--s2) 18px calc(var(--s2) + env(safe-area-inset-bottom));border-top:1px solid var(--edge)}
+  .controls .btn{flex:1;min-width:0}
+  .controls{transition:transform .2s,visibility .2s}
+  .demoaway .controls{transform:translateY(100%);visibility:hidden}
+  html{scroll-padding-bottom:calc(69px + env(safe-area-inset-bottom))}
+}
+@media (min-width:600px) and (max-width:860px){.map{padding:0 16px}}
+
+/* Below the demo: the project and the agreements, for reading. */
+/* One grid for the whole page: when or who | what | the official term, law or entry.
+   Three separations: a dark rule opens a new subject, a light rule divides rows, a navy band holds the opening and the books. */
+.doc{--a:250px;--c:250px;--gap:var(--s6);--measure:96ch}
+.doc section{padding:var(--sec) 0}
+.doc section:not(#books)+section:not(#books){padding-top:0}
+.doc section:not(#books)+section:not(#books)>.wrap::before{content:"";display:block;height:1px;margin-bottom:var(--sec);background:var(--ink)}
+.doc h2{margin-bottom:var(--s3)}
+.para,.ask,#status p{max-width:var(--measure);text-wrap:pretty}
+/* The note that everything below is a proposal: heavy and quiet, no warning colours. */
+.status{margin-top:var(--s4);padding:var(--s4);background:var(--wash);border-radius:8px;font-weight:700;text-wrap:balance}
+.idea,.papers,.sheet,.who{list-style:none}
+.papers p,.sheet p,.rules dd,.who p,.laws td,.idea p{text-wrap:pretty}
+.when,.nl,.laws td:last-child{color:var(--muted);font-size:14px;line-height:20px}
+#why .ask{font-weight:600;margin-top:var(--s3);text-wrap:balance}
+
+/* Rows: the same distance of 16 from every rule to the text above and below it. */
+.idea,.papers,.who{margin-top:var(--s4);border-top:1px solid var(--line)}
+.status+.papers{margin-top:0;border-top:0}
+.idea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap);padding-top:var(--s4)}
+.doc h3+p,.nl+p{margin-top:var(--s1)}
+.papers li,.sheet li,.rules>div,.who li{display:grid;grid-template-columns:var(--a) minmax(0,1fr) var(--c);column-gap:var(--gap);align-items:baseline;padding:var(--s4) 0}
+.papers li+li,.sheet li+li,.rules>div+div,.who li+li{border-top:1px solid var(--line)}
+.papers .when,.sheet .when{grid-area:1/1}
+.papers h3,.sheet h3{grid-area:1/2}
+.papers .nl{grid-area:1/3/3/4;margin:0}
+.papers li>p:last-child,.sheet li>h3+p{grid-area:2/2}
+.papers li:last-child h3{font-weight:400;color:var(--muted)}
+.papers li:last-child p{color:var(--muted)}
+.who li:last-child,.rules>div:last-child{padding-bottom:0}
+.who h3+p{margin:0}
+/* What follows a table is closed off by one more row rule. */
+.aside{border-top:1px solid var(--line);padding:var(--s4) max(0px,100% - var(--measure)) 0 0;text-wrap:pretty}
+.six{row-gap:var(--s5)}
+.idea+.aside{margin-top:var(--s4)}
+
+/* The ledger: a sheet on the page edges. Its second and third column stand where they stand in every other table. */
+.sheet{margin:var(--s4) 0 var(--s2);padding:0 var(--s4);background:var(--card);border-radius:8px}
+.sheet li{grid-template-columns:calc(var(--a) - var(--s4)) minmax(0,1fr) calc(var(--c) - var(--s4));grid-template-rows:auto 1fr;padding:0;align-items:baseline}
+.sheet .when,.sheet h3{padding-top:var(--s4)}
+.sheet li>h3+p{padding-bottom:var(--s4);align-self:start;text-wrap:pretty}
+.sheet li:first-child dd{color:var(--mint)}
+.entry{grid-area:1/3/3/4;align-self:stretch;margin-left:calc(var(--s4)*-1);border-left:1px solid var(--line);padding:var(--s3) 0 var(--s3) var(--s4);font-size:14px;line-height:22px;font-variant-numeric:tabular-nums lining-nums}
+.entry div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);padding:var(--s1) 0}
+.entry div+div{border-top:1px solid var(--line)}
+.entry dd{font-weight:700;text-align:right;white-space:nowrap}
+.sheet li:last-child .entry dd{white-space:normal;text-wrap:balance}
+.rules dt{font-weight:700;text-wrap:balance}
+.rules dd,.who p{grid-column:2/-1;max-width:var(--measure)}
+
+.laws{width:100%;table-layout:fixed;border-collapse:collapse}
+.laws th,.laws td{text-align:left;vertical-align:baseline;padding:var(--s4) var(--gap) var(--s4) 0}
+.laws tbody tr{border-top:1px solid var(--line)}
+.laws th:first-child{width:calc(var(--a) + var(--gap))}
+.laws th:last-child,.laws td:last-child{width:var(--c);padding-right:0}
+.laws thead th{font-size:13px;line-height:18px;font-weight:400;color:var(--muted);padding-block:var(--s1) var(--s2)}
+.laws tbody th{font-weight:700;text-wrap:balance}
+#law .wrap{display:flow-root}
+#law .textlink{display:flex;border-top:1px solid var(--line);padding-top:var(--s4)}
+
+#status p+p{margin-top:var(--s3)}
+.para+.para{margin-top:var(--s3)}
+/* Two small tables under the nine cards: where a job may run, who goes first. */
+.doc .sub{margin-top:var(--s6);margin-bottom:var(--s2);font-size:17px;line-height:24px}
+.sub+.rules{border-top:1px solid var(--line)}
+.laws.where th:last-child,.laws.where td:last-child{width:auto;color:inherit;font-size:inherit;line-height:inherit}
+.laws.where thead th:last-child{font-size:13px;line-height:18px;color:var(--muted)}
+
+/* The technical steps: the row of the demo again, and under it one step at a time.
+   Every step reads from left to right: what was asked, what was checked, what was decided. The log stands below. */
+#technical{position:relative;background:var(--navy);color:var(--ink);padding:var(--sec) 0;font-size:14px;line-height:20px}
+#technical>.wrap>.para{margin-top:var(--s3);font-size:15px;line-height:22px}
+#technical h4{font-size:13px;line-height:18px;font-weight:600;color:var(--muted);margin:0 0 var(--s2)}
+#technical small{font-size:13px;color:var(--muted);font-weight:400}
+/* The links #step-1 to #step-7 all lead to the top of this section. */
+.tlink{position:absolute;top:0;left:0}
+.tbar{margin-top:var(--s5)}
+.tctl{display:flex;gap:var(--s2)}
+.tctl .btn{min-width:84px}
+.tnow{display:none}
+.tsteps{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s1);margin-top:var(--s5)}
+.tsteps button{min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:var(--card);border:0;border-bottom:4px solid var(--line);border-radius:6px 6px 0 0;padding:4px 12px;font:600 14px/20px var(--font);color:var(--muted);cursor:pointer;text-align:left;white-space:nowrap;transition:background-color .15s,color .15s}
+.tsteps b{font-size:19px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tsteps button:has(~[aria-selected=true]){border-color:var(--teal);color:var(--ink)}
+.tsteps button:has(~[aria-selected=true]) b{color:var(--teal)}
+.tsteps button:not([aria-selected=true]):hover{background:var(--card2);color:var(--ink)}
+.tsteps [aria-selected=true]{background:var(--teal);border-color:var(--teal);color:var(--navy);font-weight:700}
+.tsteps button:focus-visible{z-index:1;border-radius:6px 6px 0 0}
+/* All steps lie on top of each other, so the tallest one sets the height and nothing below moves. */
+.tpanels{display:grid;grid-template-rows:auto auto;margin-top:var(--s4)}
+.tpanel{grid-area:1/1/3/2;display:grid;grid-template-rows:subgrid;gap:0;min-width:0;visibility:hidden;background:var(--card);border-radius:8px}
+.tpanel.on{visibility:visible;animation:tin .2s ease-out}
+@keyframes tin{from{opacity:0}}
+.chain{display:grid;grid-template-columns:minmax(0,304fr) minmax(0,496fr) minmax(0,344fr);min-width:0}
+.part{min-width:0;padding:var(--s4) var(--s5)}
+.part.wide{grid-column:1/3}
+.part+.part:not(.verdict){padding-left:0}
+.verdict{background:var(--card2);border-radius:0 8px 0 0}
+.verdict .exout{color:var(--ink);text-wrap:balance}
+.teal,.teal .exout{color:var(--teal)}.coral,.coral .exout{color:var(--coral)}.amber,.amber .exout{color:var(--amber)}.mint,.mint .exout{color:var(--mint)}
+.verdict{color:var(--ink)}
+.verdict .big{background:var(--card)}.verdict .move{background:var(--teal-wash)}.verdict .stay{background:var(--amber-wash)}
+.verdict>p{margin-top:var(--s2);text-wrap:pretty}
+.verdict>.jobnow+p{margin-top:var(--s4)}
+.verdict>.made{font-weight:600}
+.verdict .scroll{margin-bottom:-8px}
+#technical .verdict h4:not(:first-child){margin:var(--s4) 0 var(--s2)}
+.req div,.checks li{padding:var(--s2) 0;border-top:1px solid var(--line)}
+.req div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--s3)}
+.req dt{color:var(--muted)}
+.req dd{font-weight:600;text-wrap:balance;overflow-wrap:anywhere}
+.checks{list-style:none}
+.checks li{display:grid;grid-template-columns:16px minmax(0,200px) minmax(0,1fr);gap:var(--s2)}
+.checks .ic{width:14px;height:14px;margin-top:3px;color:var(--teal)}
+.checks .k-no .ic{color:var(--coral)}.checks .k-stop .ic{color:var(--amber)}.checks .k-info .ic{color:var(--muted)}
+.checks b{font-weight:600}
+.checks span{overflow-wrap:anywhere}
+.logs{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.log{flex:1;font:13px/20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--navy);border-radius:6px;padding:var(--s3) var(--s4);overflow-wrap:anywhere}
+.log div+div{color:var(--muted);padding-left:var(--s4)}
+.scroll{overflow-x:auto}
+.sites{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+.sites th,.sites td{padding:var(--s2) var(--s4) var(--s2) 0;border-top:1px solid var(--line);vertical-align:baseline}
+.sites :is(th,td):last-child{padding-right:0}
+.sites tbody th{font-weight:600;white-space:nowrap}
+.sites thead th{border-top:0;padding-top:0;font-size:13px;font-weight:400;color:var(--muted)}
+.sites .sum>*{border-top-color:var(--edge)}
+.verdict .sites :is(th,td){border-color:var(--edge)}
+/* The reference belongs to all steps: no card, small and quiet. */
+#reference{margin-top:var(--s6);font-size:13px;line-height:18px;color:var(--muted)}
+#reference h3{color:var(--ink);margin-top:0;margin-bottom:var(--s3)}
+#reference td:has(small),#reference b,#reference tbody th,#reference dt{color:var(--ink);font-weight:600}
+.refs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--s5) var(--s7)}
+#reference thead th{white-space:nowrap}
+#reference .para{margin-top:var(--s3)}
+.terms div{display:grid;grid-template-columns:136px minmax(0,1fr);gap:var(--s3);padding:var(--s2) 0;border-top:1px solid var(--line)}
+@media (max-width:1169px){
+  .tsteps button{font-size:13px;padding-inline:8px}
+  .part{padding-inline:var(--s4)}
+  .checks li{grid-template-columns:16px minmax(0,1fr)}.checks span{grid-column:2;margin-top:-8px}
+  .refs{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  /* The row, the name, the outcome and the buttons stay at the top while the step scrolls under them. */
+  .tbar{position:sticky;top:0;z-index:5;margin:var(--s2) -18px 0;padding:var(--s2) 18px;background:var(--navy);border-bottom:1px solid var(--edge);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s3);align-items:center}
+  .tsteps{grid-area:1/1/2/3;margin:0}
+  .tsteps button{align-items:center;min-height:44px;padding:4px 0 2px}
+  .tsteps button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tnow{display:block;grid-area:2/1;min-height:40px}
+  .tnow b,.tnow span{display:block}
+  .tnow b{font-size:15px;line-height:22px;font-weight:600}
+  .tnow span{font-size:13px;line-height:18px;font-weight:600}
+  .tctl{grid-area:2/2}.tctl .btn{min-width:60px}
+  .tpanels,.tpanel.on{display:block}
+  .tpanel{display:none}
+  .chain{display:block}
+  .part,.part+.part:not(.verdict){padding:var(--s4)}
+  .part+.part:not(.verdict):not(.logs){padding-top:0}
+  .verdict{border-radius:0}
+  .logs{border-top:0}
+}
+@media (max-width:560px){#reference .terms div{grid-template-columns:128px minmax(0,1fr)}#reference .sites th,#reference .sites td{padding-right:var(--s3)}}
+@media (max-width:1000px){
+  .doc{--a:170px;--c:180px;--gap:var(--s5)}
+  .papers li,.rules>div,.who li{grid-template-columns:var(--a) minmax(0,1fr)}
+  .sheet li{grid-template-columns:calc(var(--a) - var(--s4)) minmax(0,1fr)}
+  .papers .when,.sheet .when{grid-row:1/4}
+  .papers .nl{grid-area:2/2}
+  .papers li>p:last-child{grid-area:3/2}
+  .entry{grid-area:3/2;margin:0;border-left:0;border-top:1px solid var(--line);padding:var(--s1) 0}
+  .sheet li:last-child .entry{padding-bottom:var(--s3)}
+  .sheet li+li{border-top-color:#5b7690}
+}
+@media (max-width:860px){:root{--sec:32px}#law .textlink{padding-top:var(--s2);margin-bottom:-8px}}
+@media (max-width:660px){
+  .idea,.papers li,.sheet li,.rules>div,.who li{display:block}
+  .idea{padding-top:0}
+  .idea li{padding:var(--s4) 0}
+  .idea li+li{border-top:1px solid var(--line)}
+  .idea+.aside{margin-top:0}
+  .idea li:last-child{padding-bottom:0}
+  .sheet li>h3+p{text-wrap:pretty}
+  .sheet h3{padding-top:0}
+  .rules dt+dd,.who h3+p{margin-top:var(--s1)}
+  .laws,.laws tbody,.laws tr,.laws tbody th,.laws td{display:block;width:auto!important}
+  .laws thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .laws tr{padding:var(--s4) 0}
+  .laws tbody th,.laws td{padding:0}
+  .laws td{margin-top:var(--s1)}
+  .laws{margin-top:var(--s4)}
+  .laws.where{margin-top:0}
+  .where td::before{content:attr(data-h);color:var(--muted)}
+}
+/* Phone: the name and the two buttons of this page on the first row, the two GitHub buttons on the second. */
+@media (max-width:720px){
+  .top .wrap{flex-wrap:wrap;gap:var(--s2);padding-block:var(--s4) var(--s2)}
+  .top .here{margin-left:auto}
+  .top .here .btn{font-size:13px;padding-inline:var(--s2)}
+  .top .gh{flex:1 0 100%}
+  .top .sun{flex:1 1 auto}
+}
+@media (max-width:380px){.top .here{gap:var(--s1)}.top .here .btn{padding-inline:6px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="move" viewBox="0 0 48 40"><path d="M6 3h23.500a5 5 0 0 1 4 2L45 18a3.200 3.200 0 0 1 0 4L33.500 35a5 5 0 0 1-4 2H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#30d6be"/><path d="M10 20h20M22.500 12l8 8-8 8" fill="none" stroke="#0a1627" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="stay" viewBox="0 0 40 42"><path d="M18 2.500a3.200 3.200 0 0 1 4 0L36.200 15a5 5 0 0 1 1.800 3.800V36a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V18.800A5 5 0 0 1 3.800 15z" fill="#ffbe5c"/><rect x="11" y="20" width="18" height="13" rx="2.500" fill="#0a1627"/><path d="M15 20v-3.500a5 5 0 0 1 10 0V20" fill="none" stroke="#0a1627" stroke-width="3"/></symbol>
+  <symbol id="plain" viewBox="0 0 40 40"><path d="M9 4h15l8 8v24H9z" fill="#14273b" stroke="#a7b9c6" stroke-width="2.500" stroke-linejoin="round"/><path d="M24 4v8h8M14 20h13M14 26h13" fill="none" stroke="#a7b9c6" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="nolabel" viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="6" fill="#14273b" stroke="#f4f8fa" stroke-width="2.500" stroke-dasharray="5 4"/><path d="M15 16a5 5 0 1 1 7 4.500c-1.600.8-2 1.700-2 3.300M20 28.800v.2" fill="none" stroke="#f4f8fa" stroke-width="3.200" stroke-linecap="round"/></symbol>
+  <symbol id="busy" viewBox="0 0 44 40"><rect x="2" y="2" width="40" height="28" rx="4" fill="#5b7690"/><path d="M9 11h18M9 17h26M9 23h12" stroke="#f4f8fa" stroke-width="2.400" stroke-linecap="round"/><path d="M19 30h6v5h7v3H12v-3h7z" fill="#5b7690"/></symbol>
+  <symbol id="free" viewBox="0 0 44 40"><path d="M19 30h6v5h7v3H12v-3h7z" fill="#a7b9c6"/><rect x="3" y="3" width="38" height="26" rx="3" fill="#0a1627" stroke="#a7b9c6" stroke-width="2"/></symbol>
+  <symbol id="host" viewBox="0 0 44 40"><path d="M19 30h6v5h7v3H12v-3h7z" fill="#30d6be"/><rect x="3" y="3" width="38" height="26" rx="3" fill="#143f49" stroke="#30d6be" stroke-width="2.500"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2.500" fill="currentColor"/><path d="M7 11V7.500a5 5 0 0 1 10 0V11" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="yes" viewBox="0 0 24 24"><path d="M4 12.500l5.500 5.500L20 6.500" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="never" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.2-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.2-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><path d="M12 4v10M12 19.500v.1" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></symbol>
+</svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">PeakPool</a>
+  <nav class="here" aria-label="On this page">
+    <a class="btn" href="#how">How it works</a>
+    <a class="btn" href="#technical">Technical steps</a>
+  </nav>
+  <nav class="gh" aria-label="On GitHub">
+    <a class="btn sun" aria-label="Full legal proposal on GitHub" href="https://github.com/gpetrousov/onegov3-inferentie-netwerk/blob/main/submissions/peakpool/governance.md"><svg class="ic" aria-hidden="true"><use href="#github"/></svg>Full legal proposal</a>
+    <a class="btn sun" aria-label="Code on GitHub" href="https://github.com/gpetrousov/onegov3-inferentie-netwerk/tree/main/submissions/peakpool"><svg class="ic" aria-hidden="true"><use href="#github"/></svg>Code</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="wrap demo">
+  <div class="hero">
+    <h1>Share the peak, keep the data</h1>
+    <p class="lead">PeakPool is a network in which government organisations lend each other spare GPU capacity for AI at peak moments. When one organisation is full, its shareable jobs move to a free GPU elsewhere, which leaves its own GPUs free for sensitive work that may not leave. Every hour of help is logged and paid back in credits or in money at cost price.</p>
+  </div>
+  <h2 class="sr" id="demo">Demo</h2>
+  <div class="bar">
+    <p class="sim">Simulated. All organisations, jobs and numbers are fictitious.</p>
+    <div class="controls" role="group" aria-label="Demo controls">
+      <button class="btn" type="button" id="play"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 1l11 7-11 7z" fill="currentColor"/></svg>Play</button>
+      <button class="btn quiet" type="button" id="prev" disabled>Back</button>
+      <button class="btn quiet" type="button" id="next">Next</button>
+    </div>
+  </div>
+  <ol class="markers" id="markers" role="list" aria-label="Steps"><li><button type="button" data-i="0" aria-current=step><b>1</b><span>New job</span></button></li><li><button type="button" data-i="1"><b>2</b><span>No label</span></button></li><li><button type="button" data-i="2"><b>3</b><span>Sensitive job</span></button></li><li><button type="button" data-i="3"><b>4</b><span>Shareable job</span></button></li><li><button type="button" data-i="4"><b>5</b><span>Overview</span></button></li><li><button type="button" data-i="5"><b>6</b><span>More room</span></button></li><li><button type="button" data-i="6"><b>7</b><span>Credits</span></button></li></ol>
+  <p class="nowname" id="nowname" aria-hidden="true">1. New job</p>
+  <div class="stage">
+    <div class="texts">
+<div class="st on" data-s="0"><h2>Home first</h2><p class="seq"><b>Job</b> <span>The municipalities submit an AI job that needs a GPU.</span></p><p class="seq"><b>Search</b> <span>PeakPool checks GPUs at home first.</span></p><p class="seq"><b>Result</b> <span>A GPU is free, so the job runs at home.</span></p><p class="out"><svg class="ic" width="30" height="28" aria-hidden="true"><use href="#move"/></svg><span class="say">Runs at home</span></p></div>
+<div class="st" data-s="1"><h2>No data label, no routing</h2><p>The ministry submits a job without a label that says how sensitive the data is. PeakPool does not guess and refuses the job.</p><p class="out"><svg class="ic" width="30" height="28" aria-hidden="true"><use href="#nolabel"/></svg>Refused</p></div>
+<div class="st" data-s="2"><h2>Sensitive data never leaves its owner</h2><p>The agency is full and receives a job with sensitive data. The province has room, but the rules keep this data at its owner. The job waits in the home queue.</p><p class="out"><svg class="ic" width="30" height="28" aria-hidden="true"><use href="#stay"/></svg>Waits at home</p></div>
+<div class="st" data-s="3"><h2>Shareable work moves to a free GPU</h2><p>The next job at the agency may be shared, so PeakPool routes it to a GPU that the province lends. It is done about 3 hours sooner than at the agency.</p><p class="out"><svg class="ic" width="30" height="28" aria-hidden="true"><use href="#move"/></svg>Runs at the province</p></div>
+<div class="st" data-s="4"><h2>Everyone sees the same capacity</h2><p>Every organisation reports how busy its GPUs are. PeakPool uses the same view to decide where a job can go.</p><p class="out">Two are full, two have room</p></div>
+<div class="st" data-s="5"><h2>Sensitive work starts sooner too</h2><p>Because the shareable job has left the home queue, the next sensitive job starts 15 minutes sooner. Its data never leaves the agency.</p><p class="out"><svg class="ic" width="30" height="28" aria-hidden="true"><use href="#stay"/></svg>Starts 15 minutes sooner</p></div>
+<div class="st" data-s="6"><h2>Help is settled in credits</h2><p>All new jobs are done. The job at the province was worth one hour on a standard GPU, so the agency pays the province one credit. Work at home costs no credits. <a href="#books">See settlement</a></p><p class="out">Province +1, agency −1</p></div>
+</div>
+    <div class="map" role="group" aria-label="Map of the four organisations">
+      <div class="town">
+<div class="house" id="h-uvo-rc1"><svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V91L50 0L100 91V100z"/></svg><div class="body"><div class="hd"><h3>Agency</h3><p><b class="count" data-busy="12">Full</b></p></div><div class="pcs" style="--cols:4" aria-hidden="true"><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span></div><div class="jobs"><div class="wait"><p class="cap">Waiting at home<span class="sr"></span></p><div class="q" aria-hidden="true"></div></div><div class="stack"><div class="pile" aria-hidden="true"></div><p class="cap below">Jobs still to come<span class="sr"></span></p></div></div></div></div>
+<div class="house" id="h-prov-dc1"><svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V91L50 0L100 91V100z"/></svg><div class="body"><div class="hd"><h3>Province</h3><p><b class="count" data-busy="1">Has room</b></p></div><div class="pcs" style="--cols:4" aria-hidden="true"><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#free"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#free"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#free"/></svg></span></div></div></div>
+<div class="house" id="h-min-rc1"><svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V91L50 0L100 91V100z"/></svg><div class="body"><div class="hd"><h3>Ministry</h3><p><b class="count" data-busy="6">Full</b></p></div><div class="pcs" style="--cols:3" aria-hidden="true"><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#busy"/></svg></span></div><div class="jobs"><div class="stack"><div class="pile" aria-hidden="true"></div><p class="cap below">Jobs still to come<span class="sr"></span></p></div></div></div></div>
+<div class="house" id="h-gem-shared"><svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V91L50 0L100 91V100z"/></svg><div class="body"><div class="hd"><h3>Municipalities</h3><p><b class="count" data-busy="0">Has room</b></p></div><div class="pcs" style="--cols:2" aria-hidden="true"><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#free"/></svg></span><span class="pc"><svg class="ic" viewBox="0 0 44 40" aria-hidden="true"><use href="#free"/></svg></span></div><div class="jobs"><div class="stack"><div class="pile" aria-hidden="true"></div><p class="cap below">Jobs still to come<span class="sr"></span></p></div></div></div></div>
+      <svg class="trail" id="trail" aria-hidden="true"></svg>
+      </div>
+      <ul class="legend" role="list">
+        <li><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#busy"/></svg>Busy</li><li><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#free"/></svg>Free</li><li><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#move"/></svg>May be shared</li><li><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#stay"/></svg>Must stay home</li>
+      </ul>
+    </div>
+    <div class="extras">
+<div class="ex jobnow on" data-s="0"><span class="card big move" aria-hidden="true"><svg class="ic"><use href="#move"/></svg></span><p class="kind">May be shared</p><p class="exout">Runs at home</p></div>
+<div class="ex jobnow" data-s="1"><span class="card big nolabel" aria-hidden="true"><svg class="ic"><use href="#nolabel"/></svg></span><p class="kind">No label</p><p class="exout">Refused</p></div>
+<div class="ex jobnow" data-s="2"><span class="card big stay" aria-hidden="true"><svg class="ic"><use href="#stay"/></svg></span><p class="kind">Must stay home</p><p class="exout">Waits at home</p></div>
+<div class="ex jobnow" data-s="3"><span class="card big move" aria-hidden="true"><svg class="ic"><use href="#move"/></svg></span><p class="kind">May be shared</p><p class="exout">Runs at the province</p></div>
+<div class="ex jobnow" data-s="4"><span class="card big" aria-hidden="true"><svg class="ic" viewBox="0 0 44 40"><use href="#busy"/></svg></span><p class="kind">At this moment</p><p class="exout">Two are full, two have room</p></div>
+<div class="ex clock" data-s="5"><div class="jobnow"><span class="card big stay" aria-hidden="true"><svg class="ic"><use href="#stay"/></svg></span><p class="kind">Must stay home</p><p class="exout">Starts 15 minutes sooner</p></div>
+<div class="track"><div class="a"><p class="row"><span>Wait without sharing</span></p><i></i></div>
+<div class="b"><p class="row"><span>Wait with PeakPool</span></p><i></i></div></div></div>
+<div class="ex jobnow" data-s="6"><span class="card big" aria-hidden="true"><svg class="ic"><use href="#yes"/></svg></span><p class="kind">One hour of help</p><p class="exout">Province +1, agency −1</p></div>
+    </div>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+    <div class="end" id="end" hidden>
+    <p>Shareable work moved, sensitive work stayed home, and both waited less.</p>
+    <p class="res"><b>Simulation of one very busy day:</b> other organisations and an approved EU cloud could take over shareable work. When a person was waiting for the answer, the average wait for that work fell from 126 minutes to 39.</p>
+    <div><a class="textlink" href="#technical">Technical steps</a><a class="textlink" href="#agreements">Agreements and law</a></div>
+  </div>
+</div>
+<div class="doc">
+<section id="why"><div class="wrap">
+  <h2>The problem</h2>
+  <p class="para">Every organisation buys GPUs for its own peak, but the peaks come at different moments. One organisation has a queue while GPUs at another stand idle. Buying more is not an easy way out, because GPUs are scarce.</p>
+  <p class="para">Sharing is difficult for three reasons. Sensitive data may not go everywhere, the organisations are separate legal parties, and there is no agreed way to decide who goes first and who pays.</p>
+  <p class="ask">The challenge: how can the Ministry of the Interior, the Tax Administration, the Province of Zuid-Holland and municipalities share GPU capacity at peak moments, while sensitive data stays with its owner?</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How PeakPool works</h2>
+  <p class="para">Each organisation runs its own gateway, which receives its AI jobs and decides where each one runs. All gateways follow the same shared rules, and there is no central server.</p>
+  <ul class="idea six" role="list">
+    <li><h3>Rules before routing</h3><p>Every job carries a data label, an urgency and a task type. A job without a valid data label is refused. The rules are open settings that anyone can read and test.</p></li>
+    <li><h3>Home first</h3><p>A job runs on the GPUs of its owner when there is room. It only moves when another organisation can finish it clearly sooner, so jobs do not travel back and forth without a reason.</p></li>
+    <li><h3>Room for sensitive work</h3><p>When an organisation is full, its waiting public and internal jobs move out first. This frees its own GPUs for the jobs that may not leave. A running job never moves.</p></li>
+    <li><h3>A model that fits the task</h3><p>The task type decides whether a small, medium or large AI model is needed. The job only goes to a location that has a model of that size.</p></li>
+    <li><h3>Owners stay in control</h3><p>Each organisation decides how many GPUs it opens to others. Its gateway checks every guest job and answers yes or no, so guests cannot crowd out its own users.</p></li>
+    <li><h3>One view of free capacity</h3><p>A shared table shows how busy each location is and how much it has opened to others. The gateways use the same information to choose a location.</p></li>
+    <li><h3>Fair queue</h3><p>The most urgent work goes first, and equally urgent jobs run in order of arrival. Neither money nor credits can buy a better place.</p></li>
+    <li><h3>EU cloud as overflow</h3><p>If no organisation can take a public or internal job, it can go to an approved cloud provider in the EU. If that is not possible either, the job waits at home and is never dropped.</p></li>
+    <li><h3>Every decision logged</h3><p>The log records who asked, where the job ran, why it went there and how much it used. It never holds the question or the answer.</p></li>
+  </ul>
+  <h3 class="sub">Where a job may run</h3>
+  <table class="laws where" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Data label</th><th scope="col" role="columnheader">At another organisation</th><th scope="col" role="columnheader">At an approved EU cloud</th></tr></thead><tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader">Public or internal</th><td role="cell" data-h="Another organisation: ">Yes</td><td role="cell" data-h="EU cloud: ">Yes, if the contract meets all data conditions</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Confidential</th><td role="cell" data-h="Another organisation: ">Only on a GPU or an isolated part of one set apart for it, and with a data processing agreement</td><td role="cell" data-h="EU cloud: ">Never</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Special, such as tax data</th><td role="cell" data-h="Another organisation: ">Never</td><td role="cell" data-h="EU cloud: ">Never</td></tr>
+  </tbody></table>
+  <h3 class="sub">Who goes first</h3>
+  <dl class="rules">
+    <div><dt>1. Critical</dt><dd>This work stays at home on GPUs that the owner keeps in reserve. It may leave only if the owner has no model of the needed size, or in a declared emergency.</dd></div>
+    <div><dt>2. Interactive</dt><dd>A person is waiting for the answer, so this work goes before batch work.</dd></div>
+    <div><dt>3. Batch</dt><dd>This work can wait. It may also use the reserve of another organisation during quiet hours that the owner announces in advance.</dd></div>
+  </dl>
+</div></section>
+
+<section id="agreements"><div class="wrap">
+  <h2>Agreements</h2>
+  <p class="status">These agreements are a proposal. Government lawyers have not confirmed them yet, and nothing has been signed.</p>
+  <ol class="papers" role="list">
+    <li><p class="when">Start</p><h3>One covenant for all organisations</h3><p class="nl" lang="nl">convenant</p><p>It sets the shared goal, the data rules, the order of the queue, the settlement and the governance. It is the fastest way to start, because it needs no new public body. Joining is voluntary.</p></li>
+    <li><p class="when">Start</p><h3>Standard contracts for each pair</h3><p class="nl" lang="nl">dienstverleningsovereenkomst, verwerkersovereenkomst</p><p>One contract covers the computing service and one covers personal data. A newcomer signs the same texts, so nothing has to be negotiated again.</p></li>
+    <li><p class="when">For an outside cloud</p><h3>A separate contract after a tender</h3><p class="nl" lang="nl">aanbesteding</p><p>Only public and internal data may go there. The data stays in the EU with a provider that foreign laws cannot force to disclose it. It is not stored after the answer and never used to train AI. The contract also covers personal data, security and the right to an audit.</p></li>
+    <li><p class="when">Later, if needed</p><h3>A joint public body</h3><p class="nl" lang="nl">gemeenschappelijke regeling</p><p>This is only needed if the network buys its own GPUs or hires its own staff.</p></li>
+  </ol>
+  <p class="aside">Each organisation signs for itself, and so does each municipality. The ministry and the agency both belong to the State, which is one legal person, so they need no contract and no payment between them.</p>
+</div></section>
+
+<section id="books"><div class="wrap">
+  <h2>Settlement</h2>
+  <p class="para">Organisations that both give and take GPU hours settle in credits. All balances together are always zero. Organisations that rarely take part or have no GPUs pay in money.</p>
+  <p class="para">In step 4 of the demo, the province runs a job for the agency. This is how that job is recorded and paid back.</p>
+  <ol class="sheet" role="list">
+    <li><p class="when">Per job</p><h3>A line in the log</h3><p>The gateways count the amount of text the AI model reads and writes, and one shared table turns it into credits. One hour on a standard GPU is one credit.</p>
+      <dl class="entry"><div><dt>Province</dt><dd>+1 credit</dd></div><div><dt>State, for the agency</dt><dd>−1 credit</dd></div></dl></li>
+    <li><p class="when">Per month</p><h3>A statement in euros</h3><p>The same hour appears in both accounts at the cost price of the province. No money moves yet.</p>
+      <dl class="entry"><div><dt>Province</dt><dd>income</dd></div><div><dt>State, for the agency</dt><dd>cost</dd></div></dl></li>
+    <li><p class="when">Per year</p><h3>The balance is settled</h3><p>A debt up to the limit moves to the next year. The part above it is paid in money at cost price.</p>
+      <dl class="entry"><div><dt>Limit</dt><dd>5% of all hours given and received that year</dd></div></dl></li>
+  </ol>
+  <dl class="rules">
+    <div><dt>One rate per model</dt><dd>A job costs the same number of credits wherever it runs, so no organisation gains by reporting more hours than it needed.</dd></div>
+    <div><dt>Limit on debt</dt><dd>An organisation can only build up a limited debt in credits, based on the capacity it opens to others. Above that limit, further work is paid in money.</dd></div>
+    <div><dt>Cost price only</dt><dd>All organisations use one formula and nobody makes a profit. An internal auditor checks the figures every year.</dd></div>
+    <div><dt>No GPUs of your own</dt><dd>An organisation without GPUs pays for the hours it used, with a monthly invoice. Its critical work stays outside the network for now.</dd></div>
+    <div><dt>If swapping hours is taxed or not allowed</dt><dd>The lawyers still need to check this. If so, separate legal parties invoice each other every month, while the log and the queue stay the same.</dd></div>
+  </dl>
+</div></section>
+
+<section id="law"><div class="wrap">
+  <h2>Law</h2>
+  <table class="laws" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Topic</th><th scope="col" role="columnheader">Our position</th><th scope="col" role="columnheader">Source</th></tr></thead><tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader">Tax data</th><td role="cell">Tax data stays on computers that its owner controls.</td><td role="cell" lang="nl">Art. 67 AWR (<span lang="en">tax secrecy</span>)</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Tender</th><td role="cell">We expect that no tender is needed between the organisations, because they share a public goal. An outside cloud does need one.</td><td role="cell" lang="nl">Art. 2.24c Aanbestedingswet</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Swapping hours</th><td role="cell">We expect that it is allowed, because the work serves public tasks. This is our first question for the lawyers, together with VAT.</td><td role="cell" lang="nl">Art. 25h Mededingingswet</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Personal data</th><td role="cell">The organisation that sends the job is responsible, and the one that runs it follows its instructions. For the log they are likely responsible together.</td><td role="cell">GDPR (<span lang="nl">AVG</span>), art. 26 and 28</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Use of AI</th><td role="cell">The organisation that owns the task stays responsible, wherever the job runs.</td><td role="cell">EU AI Act</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Security</th><td role="cell">Every location must meet the same government security standard.</td><td role="cell">BIO2, the security baseline</td></tr>
+  </tbody></table>
+  <a class="textlink" href="https://github.com/gpetrousov/onegov3-inferentie-netwerk/blob/main/submissions/peakpool/governance.md#questions-for-the-lawyers">All 15 questions for the lawyers</a>
+</div></section>
+
+<section id="decide"><div class="wrap">
+  <h2>Governance</h2>
+  <ul class="who" role="list">
+    <li><h3>Council</h3><p>Each organisation has one seat. The council sets the shared rules and admits new organisations. Changing the covenant or the settlement takes two thirds of the seats, and nobody can overrule an owner on its most sensitive data.</p></li>
+    <li><h3>Operations team</h3><p>Each organisation sends one operator. The team handles peaks and small changes to the settings, and two operators from different organisations must approve each change.</p></li>
+    <li><h3>Each owner</h3><p>An owner can always take back the reserve it has lent when its own critical work arrives. No decision of the network can take this right away.</p></li>
+    <li><h3>Emergencies</h3><p>After a serious event such as a cyber incident, the coordinator on duty can give the critical work of the affected organisation access to other locations. This ends after 72 hours at the latest, unless it is extended. A normal shortage is never a reason.</p></li>
+    <li><h3>Disputes</h3><p>A dispute goes first to the two operators, then to the coordinator on duty and then to the council. The log shows why each job went where it did. A conflict between layers of government goes to their existing national consultation.</p></li>
+  </ul>
+</div></section>
+
+<section id="status"><div class="wrap">
+  <h2>Status</h2>
+  <ul class="who" role="list">
+    <li><h3>Built</h3><p>The routing, one gateway per organisation, the table of free capacity, the decision log, the credits, the cost prices and the monthly statements work on simulated data. The whole demo runs with one command.</p></li>
+    <li><h3>Designed</h3><p>The covenant, the contracts, the governance, the emergency rules and the return of a lent reserve are described. The contract texts are not written yet.</p></li>
+    <li><h3>Not built</h3><p>No real AI model is connected yet, so the amount of text is estimated. The log has no digital signatures, the gateways have no secure login, and the split of one GPU into isolated parts is only a setting.</p></li>
+    <li><h3>Limits</h3><p>Sharing helps when part of the peak may move. A peak of only sensitive work needs more GPUs under the control of its owner. The credit table and the limits on debt are estimates that must be tested with real data.</p></li>
+    <li><h3>Next steps</h3><p>The lawyers check the proposal, the security is added, and two organisations try the rules on one real batch job.</p></li>
+  </ul>
+</div></section>
+</div>
+<section id="technical" aria-labelledby="tech-h"><span class="tlink" id="step-1"></span><span class="tlink" id="step-2"></span><span class="tlink" id="step-3"></span><span class="tlink" id="step-4"></span><span class="tlink" id="step-5"></span><span class="tlink" id="step-6"></span><span class="tlink" id="step-7"></span><div class="wrap">
+  <h2 id="tech-h">Technical steps</h2>
+  <p class="para">The same seven steps with the request, the rule checks, the decision and the log output of the prototype.</p>
+  <div class="tdemo">
+  <div class="tbar">
+    <div class="tctl" role="group" aria-label="Technical step controls"><button class="btn quiet" type="button" id="tprev" disabled>Back</button><button class="btn quiet" type="button" id="tnext">Next</button></div>
+    <div class="tsteps" id="tsteps" role="tablist" aria-label="Technical steps"><button type="button" role="tab" id="tab-1" aria-controls="tpanel-1" aria-selected="true" data-out="Runs at home" data-tone="teal"><b>1</b><span>New job</span></button><button type="button" role="tab" id="tab-2" aria-controls="tpanel-2" aria-selected="false" tabindex=-1 data-out="Refused" data-tone="coral"><b>2</b><span>No label</span></button><button type="button" role="tab" id="tab-3" aria-controls="tpanel-3" aria-selected="false" tabindex=-1 data-out="Waits at home" data-tone="amber"><b>3</b><span>Sensitive job</span></button><button type="button" role="tab" id="tab-4" aria-controls="tpanel-4" aria-selected="false" tabindex=-1 data-out="Runs at the province" data-tone="teal"><b>4</b><span>Shareable job</span></button><button type="button" role="tab" id="tab-5" aria-controls="tpanel-5" aria-selected="false" tabindex=-1 data-out="Two are full, two have room" data-tone=""><b>5</b><span>Overview</span></button><button type="button" role="tab" id="tab-6" aria-controls="tpanel-6" aria-selected="false" tabindex=-1 data-out="Starts 15 minutes sooner" data-tone="amber"><b>6</b><span>More room</span></button><button type="button" role="tab" id="tab-7" aria-controls="tpanel-7" aria-selected="false" tabindex=-1 data-out="Province +1, agency −1" data-tone="mint"><b>7</b><span>Credits</span></button></div>
+    <p class="tnow" id="tnow" aria-hidden="true"><b>1. New job</b><span class="teal">Runs at home</span></p>
+  </div>
+  <div class="tpanels" id="tpanels">
+<div class="tpanel on" id="tpanel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+  <h3 class="sr">New job</h3>
+  <div class="chain">
+    <div class="part"><h4>Request</h4><dl class="req"><div><dt>Job</dt><dd>L1</dd></div><div><dt>From</dt><dd>gemeenten <small>gem-shared</small></dd></div><div><dt>Time</dt><dd>09:59:00</dd></div><div><dt>Data class</dt><dd>openbaar <small>public</small></dd></div><div><dt>Urgency</dt><dd>interactief <small>someone is waiting</small></dd></div><div><dt>Task</dt><dd>classificeren</dd></div><div><dt>Tokens</dt><dd>200,000 in / 50,000 out</dd></div></dl></div>
+    <div class="part"><h4>Rule checks</h4><ol class="checks" role="list"><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Data class present?</b><span>openbaar</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>May the data leave the owner?</b><span>yes, openbaar</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Model for this task</b><span>classificeren → klein (nl-klein-8b)</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Free GPU at home?</b><span>own node gem-shared has 1 free GPU(s) for a klein model</span></li></ol></div>
+    <div class="part verdict teal"><h4>Decision</h4><div class="jobnow"><span class="card big move" aria-hidden="true"><svg class="ic"><use href="#move"/></svg></span><p class="kind">May be shared</p><p class="exout">Runs at home</p></div><p class="made">Run at home: gem-shared</p><p>Enough free capacity at home. Nothing moves and no credits are booked.</p></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 1"><div>09:59:00 L1 gemeenten openbaar interactief → local gem-shared, nl-klein-8b</div><div>reason: own node gem-shared has 1 free GPU(s) for a klein model · 0.0044 credits, at home: nothing moves</div></div></div>
+</div>
+<div class="tpanel" id="tpanel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0">
+  <h3 class="sr">No label</h3>
+  <div class="chain">
+    <div class="part"><h4>Request</h4><dl class="req"><div><dt>Job</dt><dd>F1</dd></div><div><dt>From</dt><dd>ministerie <small>min-rc1</small></dd></div><div><dt>Time</dt><dd>10:00:00</dd></div><div><dt>Data class</dt><dd>missing</dd></div><div><dt>Urgency</dt><dd>interactief <small>someone is waiting</small></dd></div><div><dt>Task</dt><dd>classificeren</dd></div><div><dt>Tokens</dt><dd>0 in / 0 out</dd></div></dl></div>
+    <div class="part"><h4>Rule checks</h4><ol class="checks" role="list"><li class="k-no"><svg class="ic" aria-hidden="true"><use href="#never"/></svg><b>Data class present?</b><span>no: data class None is missing or unknown</span></li></ol></div>
+    <div class="part verdict coral"><h4>Decision</h4><div class="jobnow"><span class="card big nolabel" aria-hidden="true"><svg class="ic"><use href="#nolabel"/></svg></span><p class="kind">No label</p><p class="exout">Refused</p></div><p class="made">Refused (fail closed)</p><p>The data class is missing. The gateway stops before routing (fail closed).</p></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 2"><div>10:00:00 F1 ministerie → refused</div><div>reason: data class None is missing or unknown (fail closed)</div></div></div>
+</div>
+<div class="tpanel" id="tpanel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0">
+  <h3 class="sr">Sensitive job</h3>
+  <div class="chain">
+    <div class="part"><h4>Request</h4><dl class="req"><div><dt>Job</dt><dd>B1</dd></div><div><dt>From</dt><dd>uitvoering <small>uvo-rc1</small></dd></div><div><dt>Time</dt><dd>10:00:30</dd></div><div><dt>Data class</dt><dd>bijzonder <small>special</small></dd></div><div><dt>Urgency</dt><dd>batch <small>can wait</small></dd></div><div><dt>Task</dt><dd>analyse</dd></div><div><dt>Tokens</dt><dd>5,000,000 in / 500,000 out</dd></div></dl></div>
+    <div class="part"><h4>Rule checks</h4><ol class="checks" role="list"><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Data class present?</b><span>bijzonder</span></li><li class="k-stop"><svg class="ic" aria-hidden="true"><use href="#lock"/></svg><b>May the data leave the owner?</b><span>no: bijzonder never leaves its owner</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Model for this task</b><span>analyse → groot (nl-groot-moe)</span></li><li class="k-info"><svg class="ic" aria-hidden="true"><use href="#info"/></svg><b>Free GPU at home?</b><span>no: uvo-rc1 12 of 12 busy</span></li></ol></div>
+    <div class="part verdict amber"><h4>Decision</h4><div class="jobnow"><span class="card big stay" aria-hidden="true"><svg class="ic"><use href="#stay"/></svg></span><p class="kind">Must stay home</p><p class="exout">Waits at home</p></div><p class="made">Wait in the home queue (runs at home at 11:10)</p><p>Data class bijzonder may only run at its owner. Every other site is rejected.</p></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 3"><div>10:00:30 B1 uitvoering bijzonder batch → wait in home queue; ran at uvo-rc1 at 11:10:00</div><div>rejected min-rc1, prov-dc1, gem-shared: bijzonder never leaves its owner</div><div>rejected onderzoek-ai, eu-cloud: bijzonder never goes to an external provider</div></div></div>
+</div>
+<div class="tpanel" id="tpanel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0">
+  <h3 class="sr">Shareable job</h3>
+  <div class="chain">
+    <div class="part"><h4>Request</h4><dl class="req"><div><dt>Job</dt><dd>I1</dd></div><div><dt>From</dt><dd>uitvoering <small>uvo-rc1</small></dd></div><div><dt>Time</dt><dd>10:01:00</dd></div><div><dt>Data class</dt><dd>intern <small>internal</small></dd></div><div><dt>Urgency</dt><dd>batch <small>can wait</small></dd></div><div><dt>Task</dt><dd>samenvatten</dd></div><div><dt>Tokens</dt><dd>20,000,000 in / 2,000,000 out</dd></div></dl></div>
+    <div class="part"><h4>Rule checks</h4><ol class="checks" role="list"><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Data class present?</b><span>intern</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>May the data leave the owner?</b><span>yes, intern</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Model for this task</b><span>samenvatten → middel (nl-middel-32b)</span></li><li class="k-info"><svg class="ic" aria-hidden="true"><use href="#info"/></svg><b>Free GPU at home?</b><span>no: uvo-rc1 12 of 12 busy</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Which neighbour may take it?</b><span>min-rc1: no free capacity opened · gem-shared: middel not hosted · prov-dc1: yes</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Is moving worth it?</b><span>prov-dc1 finishes earliest (2401 s); gain 10989.9 s ≥ min_gain batch (600 s)</span></li></ol></div>
+    <div class="part verdict teal"><h4>Decision</h4><div class="jobnow"><span class="card big move" aria-hidden="true"><svg class="ic"><use href="#move"/></svg></span><p class="kind">May be shared</p><p class="exout">Runs at the province</p></div><p class="made">Run at the Provincie: prov-dc1 (federated)</p><p>Data class intern may move. The province is the only organisation that can take the job, and moving saves enough time.</p></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 4"><div>10:01:00 I1 uitvoering intern batch → federated prov-dc1, nl-middel-32b</div><div>reason: prov-dc1 finishes earliest (2401 s); gain 10989.9 s ≥ min_gain batch (600 s)</div><div>rejected min-rc1: no free capacity opened to the network · gem-shared: model class middel not hosted</div></div></div>
+</div>
+<div class="tpanel" id="tpanel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0">
+  <h3 class="sr">Overview</h3>
+  <div class="chain">
+    <div class="part wide"><h4>Occupancy at 10:05</h4><div class="scroll" tabindex="0" role="region" aria-label="Occupancy at 10:05"><table class="sites"><thead><tr><th scope="col">Site</th><th scope="col">GPUs in use</th><th scope="col">Free</th><th scope="col">Guest jobs</th><th scope="col">Home queue</th></tr></thead><tbody>
+<tr><th scope="row">uvo-rc1</th><td>12 of 12</td><td>0</td><td>0</td><td>1 (B1)</td></tr>
+<tr><th scope="row">prov-dc1</th><td>2 of 4</td><td>2</td><td>1 (I1)</td><td>0</td></tr>
+<tr><th scope="row">min-rc1</th><td>6 of 6</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">gem-shared</th><td>0 of 2</td><td>2</td><td>0</td><td>0</td></tr></tbody></table></div></div>
+    <div class="part verdict "><h4>Result</h4><div class="jobnow"><span class="card big " aria-hidden="true"><svg class="ic" viewBox="0 0 44 40"><use href="#busy"/></svg></span><p class="kind">At this moment</p><p class="exout">Two are full, two have room</p></div><p>Every gateway publishes its status. The router uses the same figures.</p></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 5"><div>10:05:00 occupancy: gem-shared 0/2 · min-rc1 6/6 · prov-dc1 2/4 (1 guest) · uvo-rc1 12/12, home queue 1</div></div></div>
+</div>
+<div class="tpanel" id="tpanel-6" role="tabpanel" aria-labelledby="tab-6" tabindex="0">
+  <h3 class="sr">More room</h3>
+  <div class="chain">
+    <div class="part"><h4>Request</h4><dl class="req"><div><dt>Job</dt><dd>B2</dd></div><div><dt>From</dt><dd>uitvoering <small>uvo-rc1</small></dd></div><div><dt>Time</dt><dd>10:20:00</dd></div><div><dt>Data class</dt><dd>bijzonder <small>special</small></dd></div><div><dt>Urgency</dt><dd>batch <small>can wait</small></dd></div><div><dt>Task</dt><dd>analyse</dd></div><div><dt>Tokens</dt><dd>2,000,000 in / 200,000 out</dd></div></dl></div>
+    <div class="part"><h4>Rule checks</h4><ol class="checks" role="list"><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Data class present?</b><span>bijzonder</span></li><li class="k-stop"><svg class="ic" aria-hidden="true"><use href="#lock"/></svg><b>May the data leave the owner?</b><span>no: bijzonder never leaves its owner</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Model for this task</b><span>analyse → groot (nl-groot-moe)</span></li><li class="k-info"><svg class="ic" aria-hidden="true"><use href="#info"/></svg><b>Free GPU at home?</b><span>no: wait in the home queue</span></li></ol></div>
+    <div class="part verdict amber"><h4>Decision</h4><div class="jobnow"><span class="card big stay" aria-hidden="true"><svg class="ic"><use href="#stay"/></svg></span><p class="kind">Must stay home</p><p class="exout">Starts 15 minutes sooner</p></div><p class="made">Wait at home: starts 11:30 (11:45 if I1 had stayed at home)</p><p>Data class bijzonder again. The home queue is shorter, because the shareable job left it in step 4.</p><h4>Start times</h4><div class="scroll" tabindex="0" role="region" aria-label="Start times"><table class="sites"><thead><tr><th scope="col">Job</th><th scope="col">With PeakPool</th><th scope="col">All work at home</th></tr></thead><tbody><tr><th scope="row">B1</th><td>11:10</td><td>11:10</td></tr><tr><th scope="row">B2</th><td>11:30</td><td>11:45</td></tr></tbody></table></div></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 6"><div>10:20:00 B2 uitvoering bijzonder batch → wait in home queue; ran at uvo-rc1 at 11:30:00</div><div>B1 started 11:10:00, B2 started 11:30:00: I1 had left the home queue</div><div>without moving I1 (all work at home), B2 would start at 11:45:00</div></div></div>
+</div>
+<div class="tpanel" id="tpanel-7" role="tabpanel" aria-labelledby="tab-7" tabindex="0">
+  <h3 class="sr">Credits</h3>
+  <div class="chain">
+    <div class="part wide"><h4>Settlement</h4><ol class="checks" role="list"><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Crossed an organisation's border?</b><span>yes: uitvoering (staat) → prov-dc1 (provincie)</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Credits from the token table</b><span>1.0000 credit</span></li><li class="k-ok"><svg class="ic" aria-hidden="true"><use href="#yes"/></svg><b>Settlement track</b><span>credits: no money lines</span></li></ol></div>
+    <div class="part verdict mint"><h4>Result</h4><div class="jobnow"><span class="card big " aria-hidden="true"><svg class="ic"><use href="#yes"/></svg></span><p class="kind">One hour of help</p><p class="exout">Province +1, agency −1</p></div><p>Only work that crosses the border of an organisation is settled.</p><h4>Balances</h4><div class="scroll" tabindex="0" role="region" aria-label="Balances"><table class="sites"><thead><tr><th scope="col">Legal party</th><th scope="col">Credits</th></tr></thead><tbody><tr><th scope="row">provincie</th><td>+1.0000</td></tr><tr><th scope="row">staat <small>agency and ministry</small></th><td>−1.0000</td></tr><tr><th scope="row">gemeenten</th><td>+0.0000</td></tr><tr class="sum"><th scope="row">Sum</th><td>0.0000</td></tr></tbody></table></div></div>
+  </div>
+  <div class="part logs"><h4>Log output</h4><div class="log" role="region" aria-label="Log output of step 7"><div>settle    I1 = 1.0000 credit: provincie +1.0000, staat −1.0000 (ministerie +0.0000, uitvoering −1.0000)</div><div>gemeenten +0.0000 · sum of balances: 0.0000 · money lines: 0</div></div></div>
+</div>
+  </div>
+  </div>
+  <p class="sr" id="tlive" aria-live="polite"></p>
+  <div id="reference">
+    <h3>Reference</h3>
+    <div class="refs"><div><h4>Sites</h4><div class="scroll" tabindex="0" role="region" aria-label="Sites"><table class="sites"><thead><tr><th scope="col">Site</th><th scope="col">Organisation</th><th scope="col">Legal party</th><th scope="col">GPUs</th><th scope="col">Lent to the network</th></tr></thead><tbody><tr><th scope="row">uvo-rc1</th><td>Agency <small>Uitvoeringsorganisatie, fictief</small></td><td>staat</td><td>12</td><td>3</td></tr><tr><th scope="row">prov-dc1</th><td>Province <small>Provincie, fictief</small></td><td>provincie</td><td>4</td><td>1</td></tr><tr><th scope="row">min-rc1</th><td>Ministry <small>Ministerie, fictief</small></td><td>staat</td><td>6</td><td>2</td></tr><tr><th scope="row">gem-shared</th><td>Municipalities <small>Gemeenten, fictief</small></td><td>gemeenten</td><td>2</td><td>0</td></tr></tbody></table></div>
+  <p class="para"><small>Outside government, both simulated: onderzoek-ai (research provider) and eu-cloud (EU cloud provider).</small></p></div>
+    <div><h4>Terms in the log</h4>
+  <dl class="terms"><div><dt>openbaar, intern</dt><dd>Public and internal data. May be shared.</dd></div><div><dt>bijzonder</dt><dd>Special data, such as tax data. Never leaves its owner.</dd></div><div><dt>interactief, batch</dt><dd>Someone is waiting, or the job can wait.</dd></div><div><dt>klein, middel, groot</dt><dd>Small, medium and large AI model.</dd></div><div><dt>federated</dt><dd>Runs at another organisation.</dd></div><div><dt>min_gain</dt><dd>The least time a move must save.</dd></div></dl></div></div>
+    <p class="para"><small>Output of <code>python -m peakpool.demo</code>, commit 75686ce, on simulated data.</small></p>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <p>The demo replays one run of the prototype on simulated data with fictitious organisations. Not legal advice.</p>
+  <p>Team PeakPool · OneGov #3, challenge "Overheid Inferentie Netwerk", December 2026 · Code: Apache-2.0. Documentation: CC BY 4.0.</p>
+</div></footer>
+<script>
+"use strict";
+// SIMULATED: the steps and times come from one run of `python -m peakpool.demo` (fork commit 75686ce).
+const NODES={"uvo-rc1":{gpus:12},"prov-dc1":{gpus:4},"min-rc1":{gpus:6},"gem-shared":{gpus:2}};
+// The jobs of this run, per site, in the order in which they leave the stack: [job id, look, step that takes it].
+const STACK={
+  "gem-shared":[["L1","move",0]],
+  "min-rc1":[["F1","plain",1]],
+  "uvo-rc1":[["B1","stay",2],["I1","move",3],["B2","stay",5]]
+};
+const LOOK={move:"may be shared",stay:"must stay home",plain:"not checked yet"};
+// What the map shows after each step. pc = [site, computer, job id]; queue = jobs waiting at the agency.
+const VIEW=[
+  {hot:["gem-shared"],pc:["gem-shared",1,"L1"],queue:[]},
+  {hot:["min-rc1"],refused:true,queue:[]},
+  {hot:["uvo-rc1"],queue:["B1"],blocked:true},
+  {hot:["uvo-rc1","prov-dc1"],pc:["prov-dc1",1,"I1"],queue:["B1"]},
+  {hot:[],pc:["prov-dc1",1,"I1"],queue:["B1"]},
+  {hot:["uvo-rc1"],pc:["prov-dc1",1,"I1"],queue:["B1","B2"]},
+  {hot:["uvo-rc1","prov-dc1"],own:{"uvo-rc1":9},queue:[],credit:true} // 12:00: the accepted new jobs are finished, 3 agency computers are free, the rest still runs own work
+];
+const $=id=>document.getElementById(id),all=(q,r=document)=>[...r.querySelectorAll(q)];
+const icon=(id,cls="ic")=>`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const LAST=VIEW.length-1;
+// Step 1 tells its story in order: 0 the job is there, 1 looking for a place, 2 on its way, 3 the result.
+const SAY=[["New job","Needs a GPU"],["Looking for a place","Home first"],["Looking for a place","Home first"],["May be shared","Runs at home"]];
+let phase=0,story=0;
+let cur=0,playing=false,started=false,timer=0;
+const PLAY='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 1l11 7-11 7z" fill="currentColor"/></svg>Play';
+const PAUSE='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h3v12H3zM10 2h3v12h-3z" fill="currentColor"/></svg>Pause';
+
+const town=document.querySelector(".town");
+let flight=null;
+
+// Each stack follows from the step alone: jobs of later steps are cards, the job of this step leaves an empty outline.
+function drawStacks(i){
+  for(const [id,jobs] of Object.entries(STACK)){
+    const left=jobs.filter(j=>j[2]>i),h=$("h-"+id),pile=h.querySelector(".pile");
+    pile.style.setProperty("--k",jobs.length-1);
+    const top=jobs.findIndex(j=>j[2]>i);
+    pile.innerHTML=jobs.map((j,k)=>j[2]<i?"":`<div class="card ${j[2]===i?"gone":j[1]}${k>top?" under":""}" style="--n:${jobs.length-1-k}">${j[2]===i?"":icon(j[1])}</div>`).join("");
+    // An empty tray, or a tray with only the empty outline, needs no caption.
+    const box=h.querySelector(".stack"),gone=jobs.some(j=>j[2]===i);
+    box.classList.toggle("none",!left.length&&!gone);box.classList.toggle("last",!left.length);
+    h.querySelector(".stack .sr").textContent=": "+(left.map(j=>LOOK[j[1]]).join(", ")||"none");
+  }
+}
+
+// The missing label is only found when PeakPool checks the job. Until then step 2 shows a plain job, without the result.
+function checked(yes){
+  all('.st[data-s="1"],.ex[data-s="1"]').forEach(e=>e.classList.toggle("unseen",!yes));
+  document.querySelector('.ex[data-s="1"] .big use').setAttribute("href",yes?"#nolabel":"#plain");
+}
+
+// The icons show how many computers are busy. In words, a house is full or has room.
+function state(h,busy,all){const c=h.querySelector(".count");c.dataset.busy=busy;c.textContent=busy<all?"Has room":"Full";}
+
+function setPhase(p){
+  phase=p;
+  const st=document.querySelector('.st[data-s="0"]'),ex=document.querySelector('.ex[data-s="0"]');
+  all(".seq",st).forEach((e,k)=>e.classList.toggle("todo",k>(p===3?2:Math.min(p,1))));
+  ex.querySelector(".kind").textContent=SAY[p][0];
+  ex.querySelector(".exout").textContent=st.querySelector(".say").textContent=SAY[p][1];
+}
+// The map of step 1 before the job has a place: the job is on its stack and both computers at home are free.
+function drawBefore(){
+  drawStacks(-1);$("trail").innerHTML="";
+  const h=$("h-gem-shared");
+  all(".result,.pc .job",h).forEach(e=>e.remove());
+  all(".pc",h).forEach(p=>{p.querySelector("use").setAttribute("href","#free");p.classList.toggle("look",phase===1);});
+  state(h,0,NODES["gem-shared"].gpus);
+}
+// The first time, the reader has already seen the job on its stack.
+function tell(first){
+  setPhase(0);drawMap(0,false);
+  town.querySelector("#h-gem-shared .card").animate([{transform:"translateY(-16px)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"ease-out"});
+  story=setTimeout(()=>{setPhase(1);drawMap(0,false);story=setTimeout(()=>{setPhase(2);drawMap(0,true);},2200);},first?1000:2600);
+}
+
+function drawMap(i,animate){
+  const v=VIEW[i];
+  if(flight){flight.cancel();flight=null;}
+  checked(true);
+  if(i!==0||phase===2&&!animate)setPhase(3);
+  all(".flyer,.result,.refused,.coin,.ticket,.pc .job",town).forEach(e=>e.remove());
+  all(".look",town).forEach(e=>e.classList.remove("look"));
+  drawStacks(i);
+  all(".house").forEach(h=>{
+    const id=h.id.slice(2),n=NODES[id],free=[];
+    h.classList.toggle("hot",v.hot.includes(id));
+    const pcs=all(".pc",h);
+    pcs.forEach((p,k)=>{const u=p.querySelector("use");u.dataset.base??=u.getAttribute("href");u.setAttribute("href",k>=(v.own?.[id]??n.gpus)?"#free":u.dataset.base);});
+    pcs.forEach((p,k)=>{if(p.querySelector("use").getAttribute("href")==="#free")free.push(k);});
+    let busy=n.gpus-free.length;
+    if(v.pc&&v.pc[0]===id){pcs[v.pc[1]].querySelector("use").setAttribute("href","#host");pcs[v.pc[1]].insertAdjacentHTML("beforeend",icon("move","ic job"));busy++;}
+    state(h,busy,n.gpus);
+  });
+  document.querySelector(".q").innerHTML=v.queue.map(()=>icon("stay","ic job")).join("");
+  document.querySelector(".wait .sr").textContent=": "+(v.queue.length||"none");
+  document.querySelector(".wait").classList.toggle("none",!v.queue.length);
+  const body=id=>document.querySelector("#h-"+id+" .body");
+  if(i===0)body("gem-shared").insertAdjacentHTML("beforeend",'<p class="result atpc">Runs at home</p>');
+  if(v.refused)document.querySelector("#h-min-rc1 .jobs").insertAdjacentHTML("afterbegin",`<div class="refused"><span class="result">Refused</span>${icon("nolabel")}<i>${icon("never")}</i></div>`);
+  if(v.credit){
+    body("uvo-rc1").insertAdjacentHTML("beforeend",'<span class="coin neg">−1 credit</span>');
+    // The reason for the credit: the job that came from the agency in step 4.
+    body("prov-dc1").insertAdjacentHTML("beforeend",`<div class="ticket">${icon("move")}<span>Agency's job done</span>${icon("yes")}</div><span class="coin">+1 credit</span>`);
+  }
+  if(i===0&&phase<2)return drawBefore();
+  const way=drawTrail(i);
+  if(!animate||calm.matches)return;
+  if(way)fly(i,way);
+  if(v.credit)pay();
+}
+
+// First the finished job, then the credit that leaves the agency and follows the path to the province.
+function pay(){
+  const neg=town.querySelector(".coin.neg"),end=town.querySelector(".coin:not(.neg)"),a=box(neg),b=box(end),T=1900,START=1150,frames=[];
+  town.querySelector(".ticket").animate([{transform:"translateY(-10px)",opacity:0},{transform:"none",opacity:1}],{duration:500,delay:150,fill:"backwards",easing:"ease-out"});
+  neg.animate([{opacity:0},{opacity:1}],{duration:350,delay:START+500,fill:"backwards"});
+  $("trail").animate([{opacity:0},{opacity:1}],{duration:400,delay:START,fill:"backwards"});
+  const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+  p.setAttribute("d",`M${a.x} ${a.y}L${town.querySelector(".trail .dots").getAttribute("d").slice(1)}L${b.x} ${b.y}`);
+  const len=p.getTotalLength(),at=(q,s)=>`translate(${q.x-b.x}px,${q.y-b.y}px) scale(${s})`;
+  frames.push({offset:0,opacity:0,transform:at(a,.8)},{offset:.12,opacity:1,transform:at(a,1.06)},{offset:.3,opacity:1,transform:at(a,1.06)});
+  for(let n=1;n<=30;n++){const e=ease(n/30);frames.push({offset:.3+.7*n/30,opacity:1,transform:at(p.getPointAtLength(len*e),1.06-.06*e)});}
+  // On its way it is one credit. It becomes "+1" when the province has it.
+  town.insertAdjacentHTML("beforeend",`<span class="coin pass" style="left:${b.l}px;top:${b.t}px" aria-hidden="true">1 credit</span>`);
+  const el=town.lastElementChild;
+  end.classList.add("away");
+  flight=el.animate(frames,{duration:T,delay:START,fill:"both"});
+  flight.onfinish=()=>{flight=null;el.remove();end.classList.remove("away");};
+}
+const ease=x=>x<.5?4*x*x*x:1-4*(1-x)**3;
+
+const box=el=>{const a=el.getBoundingClientRect(),o=town.getBoundingClientRect();
+  return {l:a.left-o.left,r:a.right-o.left,t:a.top-o.top,b:a.bottom-o.top,x:(a.left+a.right)/2-o.left,y:(a.top+a.bottom)/2-o.top,w:a.width,h:a.height};};
+
+// Draws the dotted path from the empty outline on the stack to the place where the job is now.
+// Returns the same way for the moving card: a list of paths with a short stop after each one.
+function drawTrail(i){
+  const v=VIEW[i],out=$("trail"),gone=town.querySelector(".card.gone");
+  out.innerHTML="";
+  if(!gone&&!v.credit)return null;
+  const color=v.refused||v.credit?"#a8f4e0":i===0||i===3?"#30d6be":"#ffbe5c";
+  const head=(x,y,dx,dy)=>`<path class="head" d="M${x-7*dx-7*dy} ${y-7*dy-7*dx}L${x} ${y}L${x-7*dx+7*dy} ${y-7*dy+7*dx}"/>`;
+  const wall=id=>box(document.querySelector(`#h-${id} .body`)),A=wall("uvo-rc1"),P=wall("prov-dc1");
+  // Side by side on a wide map. On a narrow map the province is below, and the way there is the street on the right.
+  const below=P.t>A.b,street=A.r+12,door=(x,y)=>`<path class="door" d="M${x} ${y-15}v30"/>`;
+  const doors=(y1,y2)=>{out.innerHTML=door(A.r-1,y1)+door(below?P.r-1:P.l+1,y2);};
+  const toProvince=(x,y1,y2)=>below?`M${x} ${y1}H${street-10}Q${street} ${y1} ${street} ${y1+10}V${y2-10}Q${street} ${y2} ${street-10} ${y2}`
+    :Math.abs(y1-y2)<1?`M${x} ${y1}`:`M${x} ${y1}H${A.r}C${(A.r+P.l)/2} ${y1} ${(A.r+P.l)/2} ${y2} ${P.l} ${y2}`;
+  const draw=(d,extra)=>out.insertAdjacentHTML("beforeend",`<g stroke="${color}"><path class="dots" d="${d}"/>${extra}</g>`);
+  if(v.credit){
+    const a=box(town.querySelector(".coin.neg")),b=box(town.querySelector(".coin:not(.neg)")),s=below?-1:1,x=below?b.r+7:b.l-7;
+    doors(a.y,b.y);draw(toProvince(a.r+7,a.y,b.y)+`H${x-s*3}`,head(x,b.y,s,0));
+    return null;
+  }
+  const g=box(gone),pile=box(gone.parentNode);
+  let d,extra="",to,ways=null;
+  if(v.refused){
+    // The job is stopped right above the stack that it came from.
+    to=town.querySelector(".refused>.ic");
+    const c=box(to),y=below?box(to.parentNode).b:c.b,m=(g.t+y)/2;
+    d=`M${g.x} ${g.t-6}C${g.x} ${m} ${c.x} ${m} ${c.x} ${y+10}`;extra=head(c.x,y+7,0,-1);
+  }else if(i===0){
+    to=town.querySelector("#h-gem-shared .pc .job");
+    const c=box(to.parentNode),y=box(to).y,m=(g.l+c.r)/2;
+    d=`M${pile.l-3} ${g.y}C${m} ${g.y} ${m} ${y} ${c.r+11} ${y}`;extra=head(c.r+7,y,-1,0);
+  }else if(i===3){
+    to=town.querySelector("#h-prov-dc1 .pc .job");
+    const c=box(to.parentNode),low=c.b+(below?21:28),lane=!below&&g.y>c.b+19&&g.y<P.b-24?g.y:low,s=below?-1:1;
+    doors(g.y,lane);
+    d=toProvince(g.r+7,g.y,lane)+`H${c.x-s*8}Q${c.x} ${lane} ${c.x} ${lane-8}V${c.b+9}`;extra=head(c.x,c.b+6,0,-1);
+  }else{
+    // Up from the stack to the place where jobs wait.
+    to=town.querySelector(".q").lastElementChild;
+    const q=box(to),m=(g.t+q.b)/2;
+    if(v.blocked){d=`M${g.x} ${g.t-6}V${q.y+10}Q${g.x} ${q.y} ${g.x-10} ${q.y}H${q.r+11}`;extra=head(q.r+7,q.y,-1,0);}
+    else{d=`M${g.x} ${g.t-6}C${g.x} ${m} ${q.x} ${m} ${q.x} ${q.b+10}`;extra=head(q.x,q.b+7,0,-1);}
+    if(v.blocked){
+      // First it tries the wall. The lock keeps it in.
+      const x=A.r-1,stop=x-g.w/2-14;
+      extra+=`<path class="dots" d="M${g.r+7} ${g.y}H${x-17}"/><path class="bar" d="M${x} ${g.y-27}v54"/><circle cx="${x}" cy="${g.y}" r="13" fill="${color}" stroke="#0a1627" stroke-width="2"/><svg x="${x-7.5}" y="${g.y-8.5}" width="15" height="15" color="#0a1627" stroke="none"><use href="#lock"/></svg>`;
+      ways=[`M${g.x} ${g.y}H${Math.max(g.x+4,stop)}`,`M${Math.max(g.x+4,stop)} ${g.y}H${g.x}L${d.slice(1)}L${q.x} ${q.y}`];
+    }
+  }
+  draw(d,extra);
+  const t=box(to);
+  return {to,g,ways:ways||[`M${g.x} ${g.y}L${d.slice(1)}L${t.x} ${t.y}`],size:t.w};
+}
+
+// Lifts the card off the stack, holds it for a moment, moves it along the way and puts it down.
+function fly(i,{to,g,ways,size}){
+  const v=VIEW[i],look=Object.values(STACK).flat().find(j=>j[2]===i)[1];
+  town.insertAdjacentHTML("beforeend",`<div class="card flyer ${look}" aria-hidden="true">${icon(look)}</div>`);
+  const el=town.lastElementChild,ic=el.firstElementChild.getBoundingClientRect().width,end=size/ic;
+  const up=Math.min(20,g.h*.5),T=2600,LIFT=450,HOLD=900,STOP=300,frames=[];
+  const put=(t,x,y,s)=>frames.push({offset:Math.min(1,t/T),transform:`translate(${x-g.w/2}px,${y-g.h/2}px) scale(${s})`});
+  put(0,g.x,g.y,1);for(let n=1;n<8;n++){const e=1-(1-n/8)**3;put(LIFT*n/8,g.x,g.y-up*e,1+.14*e);}put(LIFT,g.x,g.y-up,1.14);put(HOLD,g.x,g.y-up,1.14);
+  const paths=ways.map(d=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);return p;});
+  const span=T-HOLD-STOP*(ways.length-1),sum=paths.reduce((n,p)=>n+p.getTotalLength(),0);
+  let t=HOLD;
+  paths.forEach((p,k)=>{
+    const len=p.getTotalLength(),dur=ways.length>1?span*(.3*(1-k)+.7*k):span*len/sum,last=k===ways.length-1;
+    for(let n=1;n<=30;n++){
+      const e=ease(n/30),q=p.getPointAtLength(len*e),low=k?1:Math.min(1,e*3);
+      put(t+dur*n/30,q.x,q.y-up*(1-low),last?1.14+(end-1.14)*Math.max(0,e*4-3):1.14);
+    }
+    t+=dur;
+    if(!last){const q=p.getPointAtLength(len);t+=STOP;put(t,q.x,q.y,1.14);}
+  });
+  // Until the card lands, the place it goes to still looks as it did before.
+  const pc=to.closest(".pc"),ask=town.querySelector(".result.atpc,.refused");
+  const wait=i===2?town.querySelector(".wait"):null;
+  if(wait)wait.classList.add("none");
+  if(v.refused)checked(false);
+  to.classList.add("away");if(ask)ask.classList.add("away");
+  if(pc){pc.querySelector("use").setAttribute("href","#free");}
+  $("trail").animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:HOLD});
+  flight=el.animate(frames,{duration:T,delay:80,fill:"both"});
+  flight.onfinish=()=>{
+    flight=null;el.remove();checked(true);if(i===0)setPhase(3);
+    to.classList.remove("away");if(ask)ask.classList.remove("away");if(wait)wait.classList.remove("none");
+    if(pc){pc.querySelector("use").setAttribute("href","#host");}
+  };
+}
+
+// On a small screen the map starts low. Bring the step and the whole map into view when a step opens.
+function reveal(){
+  if(innerWidth>860)return;
+  const free=innerHeight-document.querySelector(".controls").offsetHeight,map=document.querySelector(".map").getBoundingClientRect();
+  if(map.bottom<=free+1&&map.top>=0)return;
+  const top=[$("markers"),$("nowname"),document.querySelector(".texts")].map(e=>e.getBoundingClientRect().top-4);
+  scrollBy({top:top.find(y=>map.bottom-y<=free)??top[1],behavior:calm.matches?"auto":"smooth"});
+}
+
+function show(i,o={}){
+  const fresh=phase===0&&!story;cur=i;clearTimeout(story);
+  all(".st,.ex").forEach(e=>e.classList.toggle("on",+e.dataset.s===i));
+  all("#markers button").forEach((b,k)=>k===i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+  const t=document.querySelector(`.st[data-s="${i}"]`);
+  $("nowname").textContent=`${i+1}. ${all("#markers span")[i].textContent}`;
+  if(!o.first)$("live").textContent=`${i+1}. ${all("h2,p",t).map(e=>e.textContent.replace(/\.$/,"")).join(". ")}`;
+  // move focus first: a disabled button would lose it
+  if(i===0&&document.activeElement===$("prev"))$("next").focus({preventScroll:true});
+  if(i===LAST&&document.activeElement===$("next"))$("prev").focus({preventScroll:true});
+  if(i===LAST)$("prev").disabled=false;
+  $("prev").disabled=i===0;$("next").disabled=i===LAST;
+  $("end").hidden=i!==LAST;
+  if(i===0&&!o.first&&!calm.matches)tell(fresh);else{if(i===0)setPhase(o.first?0:3);drawMap(i,!o.first);}
+  if(!o.first){started=true;reveal();}
+  clearTimeout(timer);
+  if(playing){
+    const ms=Math.max(i===0?11000:5000,t.textContent.length*32);
+    bar(ms);
+    timer=setTimeout(()=>i===LAST?setPlay(false):show(i+1),ms);
+  }
+}
+// Fills the line under the current step, so it is visible that the demo is playing.
+function bar(ms){
+  all("#markers button").forEach((b,k)=>{b.classList.remove("run");if(k===cur&&playing){b.style.setProperty("--ms",ms+"ms");void b.offsetWidth;b.classList.add("run");}});
+}
+function setPlay(v){
+  playing=v;clearTimeout(timer);if(v)started=true;else bar(0);
+  $("play").innerHTML=v?PAUSE:PLAY;
+}
+// Before the start, "Next" and "1" first tell step 1.
+function go(i){setPlay(false);if(!started&&(i===0||i===1))return show(0);if(i>=0&&i<=LAST&&i!==cur)show(i);}
+$("play").onclick=()=>{
+  if(playing)return setPlay(false);
+  // The first press plays step 1 at once. Later presses go on with the next step at once.
+  const next=!started&&cur===0||cur===LAST?0:cur+1;setPlay(true);show(next);};
+$("next").onclick=()=>go(cur+1);
+$("prev").onclick=()=>go(cur-1);
+$("markers").onclick=e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i);};
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.(".scroll"))return;
+  if(e.key==="ArrowRight")go(cur+1);else if(e.key==="ArrowLeft")go(cur-1);
+});
+show(0,{first:true});
+// The dotted paths are measured from the page, so draw them again when the layout changes.
+let wide=0;
+new ResizeObserver(()=>{const w=town.offsetWidth+"/"+town.offsetHeight;if(w!==wide){if(wide)drawMap(cur,false);wide=w;}}).observe(town);
+document.fonts.ready.then(()=>{if(!flight)drawMap(cur,false);});
+
+// The technical steps: one at a time, chosen in the row, with Back and Next, or with a link to #step-1 to #step-7.
+(()=>{
+  const tech=$("technical"),tabs=all("#tsteps [role=tab]"),panels=all(".tpanel"),bar=document.querySelector(".tbar"),prev=$("tprev"),next=$("tnext");
+  let at=0;
+  const name=i=>`${i+1}. ${tabs[i].lastElementChild.textContent}`;
+  function open(i,say){
+    if(i<0||i>=tabs.length||i===at)return;
+    at=i;
+    tabs.forEach((t,k)=>{t.setAttribute("aria-selected",k===i);t.tabIndex=k===i?0:-1;panels[k].classList.toggle("on",k===i);});
+    const [b,o]=$("tnow").children;
+    b.textContent=name(i);o.textContent=tabs[i].dataset.out;o.className=tabs[i].dataset.tone;
+    // move focus first: a disabled button would lose it
+    prev.disabled=next.disabled=false;
+    if(i===0&&document.activeElement===prev)next.focus({preventScroll:true});
+    if(i===tabs.length-1&&document.activeElement===next)prev.focus({preventScroll:true});
+    prev.disabled=i===0;next.disabled=i===tabs.length-1;
+    $("tlive").textContent=say?`${name(i)}. ${tabs[i].dataset.out}`:"";
+    // On a small screen the row sticks to the top. A new step starts right under it.
+    if(innerWidth<=860){
+      const gap=$("tpanels").getBoundingClientRect().top-bar.getBoundingClientRect().bottom;
+      if(gap<0)scrollBy({top:gap-16,behavior:"instant"});
+    }
+  }
+  tabs.forEach((t,i)=>t.onclick=()=>{t.focus({preventScroll:true});open(i);});
+  prev.onclick=()=>{prev.focus({preventScroll:true});open(at-1,true);};
+  next.onclick=()=>{next.focus({preventScroll:true});open(at+1,true);};
+  // Arrow keys in this section belong to it: they do not reach the demo.
+  tech.addEventListener("keydown",e=>{
+    if(!/^(Arrow(Left|Right)|Home|End)$/.test(e.key))return;
+    e.stopPropagation();
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!e.target.closest("[role=tab]"))return;
+    e.preventDefault();
+    const i={ArrowLeft:at-1,ArrowRight:at+1,Home:0,End:tabs.length-1}[e.key];
+    if(tabs[i]){open(i);tabs[i].focus({preventScroll:true});}
+  });
+  const link=()=>{const m=/^#step-([1-7])$/.exec(location.hash);if(m)open(m[1]-1);};
+  addEventListener("hashchange",link);
+  link();
+  // On a small screen the controls of the demo are fixed at the bottom. They leave with the demo.
+  new IntersectionObserver(([e])=>document.body.classList.toggle("demoaway",!e.isIntersecting),{rootMargin:"-20% 0px 0px"}).observe(document.querySelector(".demo"));
+})();
+</script>
+</body>
+</html>
